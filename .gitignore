@@ -1,0 +1,14 @@
+# 本地 SDK 路径，不应提交到版本库
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+.kotlin/
+captures/
+
+# 个人调试产物 / 本地工作目录，不提交
+.debug_logs/
+fail_*.txt
+.workbuddy/

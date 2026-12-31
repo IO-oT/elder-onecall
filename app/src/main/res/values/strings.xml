@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">一键视频</string>
+    <string name="accessibility_label">一键视频 · 代办呼叫</string>
+    <string name="accessibility_desc">替代老人操作微信：打开微信、搜索已保存的微信号、进入聊天并点击视频通话。只在老人点下联系人头像后启动，仅读取当前屏幕上的按钮文字用于定位，不保存、不上传任何内容。</string>
+</resources>
