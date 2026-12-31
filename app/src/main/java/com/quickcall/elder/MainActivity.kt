@@ -33,7 +33,9 @@ import com.quickcall.elder.ui.ElderTheme
 import com.quickcall.elder.ui.HomeScreen
 import com.quickcall.elder.ui.LogsScreen
 import com.quickcall.elder.ui.ManageScreen
+import com.quickcall.elder.ui.NoticeScreen
 import com.quickcall.elder.ui.PermissionsScreen
+import com.quickcall.elder.util.NoticeStore
 import com.quickcall.elder.util.Perms
 
 class MainActivity : ComponentActivity() {
@@ -56,11 +58,14 @@ private fun AppRoot() {
     val activity = ctx as ComponentActivity
     var screen by remember { mutableStateOf(Screen.HOME) }
     var showLogs by remember { mutableStateOf(false) }
+    var showNotice by remember { mutableStateOf(false) }
+    var noticeAccepted by remember { mutableStateOf(NoticeStore.isAccepted(ctx)) }
     var contacts by remember { mutableStateOf(ContactStore.load(ctx)) }
     val callUi by CallState.state.collectAsState()
 
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    LaunchedEffect(Unit) {
+    LaunchedEffect(noticeAccepted) {
+        if (!noticeAccepted) return@LaunchedEffect
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -110,6 +115,22 @@ private fun AppRoot() {
     }
 
     when {
+        // 首次启动（或须知版本更新）：必须先同意，同意后才申请通知权限并进入首页
+        !noticeAccepted -> NoticeScreen(
+            firstRun = true,
+            onAgree = {
+                NoticeStore.accept(ctx)
+                noticeAccepted = true
+            },
+            onDecline = { activity.finishAffinity() },
+        )
+
+        showNotice -> NoticeScreen(
+            firstRun = false,
+            onAgree = { showNotice = false },
+            onDecline = {},
+        )
+
         showLogs -> LogsScreen(onBack = { showLogs = false })
 
         callUi.active -> CallScreen(
@@ -147,6 +168,7 @@ private fun AppRoot() {
             perms = perms,
             onBack = { screen = Screen.HOME },
             onOpenLogs = openLogs,
+            onOpenNotice = { showNotice = true },
         )
     }
 }

@@ -34,7 +34,12 @@ import com.quickcall.elder.util.DeviceInfo
 import com.quickcall.elder.util.PermStatus
 
 @Composable
-fun PermissionsScreen(perms: PermStatus, onBack: () -> Unit, onOpenLogs: (() -> Unit)? = null) {
+fun PermissionsScreen(
+    perms: PermStatus,
+    onBack: () -> Unit,
+    onOpenLogs: (() -> Unit)? = null,
+    onOpenNotice: () -> Unit,
+) {
     val ctx = LocalContext.current
     Column(
         modifier = Modifier
@@ -162,6 +167,40 @@ fun PermissionsScreen(perms: PermStatus, onBack: () -> Unit, onOpenLogs: (() -> 
                     action = "去设置",
                     onClick = { openAutoStartSettings(ctx) },
                 )
+            }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = "使用须知与免责声明",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "了解使用风险、授权协议（PolyForm Noncommercial 1.0.0，禁止商用）与源码地址。",
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        FilledTonalButton(
+                            onClick = onOpenNotice,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text("查看使用须知", fontSize = 16.sp)
+                        }
+                    }
+                }
             }
 
             if (onOpenLogs != null) {
